@@ -378,17 +378,15 @@ body {
 
 .hero-rack__stage {
   position: relative;
-  height: 520px;
-  border-radius: 18px;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-subtle);
-  overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), var(--shadow-card);
+  height: clamp(540px, 72vh, 720px);
+  background: transparent;
+  border: none;
+  overflow: visible;
 }
 
-@media (min-width: 768px) {
+@media (max-width: 767px) {
   .hero-rack__stage {
-    height: 600px;
+    height: clamp(460px, 64vh, 560px);
   }
 }
 
@@ -520,9 +518,13 @@ body {
 .module-pill__num {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.module-pill__label {
+  font-size: 0.75rem;
   opacity: 0.78;
 }
 
@@ -549,7 +551,7 @@ body {
   box-shadow: var(--shadow-soft);
   display: flex;
   flex-direction: column;
-  max-height: 600px;
+  max-height: clamp(540px, 72vh, 720px);
   overflow: hidden;
 }
 

@@ -1,8 +1,35 @@
+import { useMemo } from 'react';
+import * as THREE from 'three';
 import { RACK_DIMENSIONS, RACK_PALETTE } from './rackConfig';
 
 const ScrewPositionsY = [
-  2.32, 2.0, 1.62, 1.25, 0.85, 0.28, -0.18, -0.58, -1.0, -1.35, -1.72, -2.08,
+  2.18, 1.86, 1.5, 1.18, 0.82, 0.25, -0.17, -0.56, -0.94, -1.28, -1.6, -1.96,
 ];
+
+function createTopPlateTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 96;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#e7e4dc';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#3c4046';
+    ctx.font = 'bold 26px "JetBrains Mono", monospace';
+    ctx.fillText('MAHENDRA.OS', 28, 56);
+
+    ctx.fillStyle = '#527FA8';
+    ctx.fillRect(238, 36, 10, 22);
+
+    ctx.fillStyle = '#6d7278';
+    ctx.font = '500 17px "JetBrains Mono", monospace';
+    ctx.fillText('42U STUDIO RACK · AI/ML SYSTEMS', 262, 54);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 
 export default function ServerRackChassis() {
   const { width, depth, height, railWidth } = RACK_DIMENSIONS;
@@ -10,158 +37,141 @@ export default function ServerRackChassis() {
   const halfH = height / 2;
   const halfD = depth / 2;
 
+  const nameplateTex = useMemo(() => createTopPlateTexture(), []);
+
   return (
     <group name="server-rack-chassis">
-      {/* Top & bottom brushed aluminum frame plates */}
+      {/* Top & bottom warm matte studio cap plates */}
       <mesh position={[0, halfH + 0.055, 0]} castShadow receiveShadow>
-        <boxGeometry args={[width + 0.08, 0.11, depth + 0.06]} />
+        <boxGeometry args={[width + 0.06, 0.11, depth + 0.06]} />
         <meshStandardMaterial
-          color={RACK_PALETTE.aluminumLight}
-          metalness={0.82}
-          roughness={0.28}
+          color={RACK_PALETTE.shellWarmCream}
+          metalness={0.05}
+          roughness={0.78}
         />
       </mesh>
       <mesh position={[0, -halfH - 0.055, 0]} castShadow receiveShadow>
-        <boxGeometry args={[width + 0.08, 0.11, depth + 0.06]} />
+        <boxGeometry args={[width + 0.06, 0.11, depth + 0.06]} />
         <meshStandardMaterial
-          color={RACK_PALETTE.aluminumLight}
-          metalness={0.82}
-          roughness={0.28}
+          color={RACK_PALETTE.shellWarmCream}
+          metalness={0.05}
+          roughness={0.78}
         />
       </mesh>
 
-      {/* Machined leveling feet */}
+      {/* Top recessed nameplate decal */}
+      <mesh position={[0, halfH + 0.055, halfD + 0.032]}>
+        <planeGeometry args={[1.42, 0.075]} />
+        <meshStandardMaterial map={nameplateTex} roughness={0.65} metalness={0.04} />
+      </mesh>
+
+      {/* Rubberized matte studio leveling feet */}
       {[
-        [-halfW + 0.22, -halfH - 0.15, halfD - 0.22],
-        [halfW - 0.22, -halfH - 0.15, halfD - 0.22],
-        [-halfW + 0.22, -halfH - 0.15, -halfD + 0.22],
-        [halfW - 0.22, -halfH - 0.15, -halfD + 0.22],
+        [-halfW + 0.2, -halfH - 0.145, halfD - 0.2],
+        [halfW - 0.2, -halfH - 0.145, halfD - 0.2],
+        [-halfW + 0.2, -halfH - 0.145, -halfD + 0.2],
+        [halfW - 0.2, -halfH - 0.145, -halfD + 0.2],
       ].map((pos, idx) => (
         <mesh key={idx} position={pos as [number, number, number]} castShadow>
-          <cylinderGeometry args={[0.11, 0.13, 0.08, 24]} />
+          <cylinderGeometry args={[0.1, 0.115, 0.075, 24]} />
           <meshStandardMaterial
-            color={RACK_PALETTE.graphiteDeep}
-            metalness={0.65}
-            roughness={0.4}
+            color={RACK_PALETTE.frameCharcoal}
+            metalness={0.06}
+            roughness={0.85}
           />
         </mesh>
       ))}
 
-      {/* Side outer enclosures (matte graphite with aluminum trim) */}
+      {/* Open-frame 4-post studio rack (no heavy painted black side walls!) */}
       {[-1, 1].map((side) => (
         <group key={side}>
+          {/* Front vertical rack post (matte warm stone/putty) */}
           <mesh
-            position={[side * (halfW - 0.04), 0, -0.02]}
+            position={[side * (halfW - railWidth / 2 - 0.03), 0, halfD - 0.055]}
             castShadow
             receiveShadow
           >
-            <boxGeometry args={[0.08, height, depth]} />
+            <boxGeometry args={[railWidth, height - 0.02, 0.095]} />
             <meshStandardMaterial
-              color={RACK_PALETTE.graphite}
-              metalness={0.55}
-              roughness={0.48}
+              color={RACK_PALETTE.shellPutty}
+              metalness={0.08}
+              roughness={0.75}
             />
           </mesh>
 
-          {/* Vertical side ventilation slots */}
-          {[-1.4, -0.7, 0, 0.7, 1.4].map((vy, vIdx) => (
+          {/* Rear vertical rack post */}
+          <mesh
+            position={[side * (halfW - railWidth / 2 - 0.03), 0, -halfD + 0.055]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[railWidth, height - 0.02, 0.095]} />
+            <meshStandardMaterial
+              color={RACK_PALETTE.shellPutty}
+              metalness={0.08}
+              roughness={0.75}
+            />
+          </mesh>
+
+          {/* Horizontal open side-truss tie bars (top, middle, bottom) so components remain visible */}
+          {[halfH - 0.22, 0.08, -halfH + 0.22].map((ty, tIdx) => (
             <mesh
-              key={vIdx}
-              position={[side * (halfW + 0.002), vy, 0.15]}
-              castShadow={false}
+              key={tIdx}
+              position={[side * (halfW - 0.085), ty, 0]}
+              castShadow
+              receiveShadow
             >
-              <boxGeometry args={[0.01, 0.36, 0.86]} />
+              <boxGeometry args={[0.055, 0.075, depth - 0.18]} />
               <meshStandardMaterial
-                color={RACK_PALETTE.graphiteDeep}
-                metalness={0.35}
-                roughness={0.68}
+                color={RACK_PALETTE.frameSlate}
+                metalness={0.1}
+                roughness={0.72}
               />
             </mesh>
           ))}
 
-          {/* Front vertical brushed-aluminum mounting rails */}
-          <mesh
-            position={[side * (halfW - railWidth / 2 - 0.06), 0, halfD - 0.06]}
-            castShadow
-            receiveShadow
-          >
-            <boxGeometry args={[railWidth, height - 0.04, 0.08]} />
-            <meshStandardMaterial
-              color={RACK_PALETTE.aluminumMid}
-              metalness={0.86}
-              roughness={0.25}
-            />
-          </mesh>
-
-          {/* Mounting hex screws along rails */}
+          {/* Tactile hex rack screws along front rails */}
           {ScrewPositionsY.map((sy, sIdx) => (
             <mesh
               key={sIdx}
               position={[
-                side * (halfW - railWidth / 2 - 0.06),
+                side * (halfW - railWidth / 2 - 0.03),
                 sy,
-                halfD - 0.015,
+                halfD - 0.002,
               ]}
               rotation={[Math.PI / 2, 0, 0]}
             >
-              <cylinderGeometry args={[0.022, 0.022, 0.025, 6]} />
+              <cylinderGeometry args={[0.021, 0.021, 0.02, 6]} />
               <meshStandardMaterial
-                color={RACK_PALETTE.aluminumDark}
-                metalness={0.9}
-                roughness={0.25}
+                color={RACK_PALETTE.frameSlate}
+                metalness={0.22}
+                roughness={0.55}
               />
             </mesh>
           ))}
         </group>
       ))}
 
-      {/* Rear panel with recessed ventilation and power trunk */}
-      <mesh position={[0, 0, -halfD + 0.04]} castShadow receiveShadow>
-        <boxGeometry args={[width - 0.16, height - 0.04, 0.08]} />
+      {/* Clean rear vertical PDU / cable management spine (visible through open frame!) */}
+      <mesh position={[0.76, 0, -halfD + 0.07]} castShadow>
+        <boxGeometry args={[0.16, height - 0.3, 0.08]} />
         <meshStandardMaterial
-          color={RACK_PALETTE.graphiteDeep}
-          metalness={0.5}
-          roughness={0.55}
+          color={RACK_PALETTE.frameCharcoal}
+          metalness={0.08}
+          roughness={0.8}
         />
       </mesh>
-
-      {/* Rear spine bus bar & perforated air exhaust grilles */}
-      {[-1.6, -0.8, 0, 0.8, 1.6].map((ry, rIdx) => (
-        <mesh key={rIdx} position={[0, ry, -halfD - 0.004]}>
-          <boxGeometry args={[1.9, 0.42, 0.015]} />
+      {/* Rear horizontal cross-braces */}
+      {[1.55, 0.05, -1.45].map((by, idx) => (
+        <mesh key={idx} position={[0, by, -halfD + 0.055]} castShadow>
+          <boxGeometry args={[width - 0.24, 0.07, 0.05]} />
           <meshStandardMaterial
-            color="#141619"
-            metalness={0.35}
-            roughness={0.7}
+            color={RACK_PALETTE.shellLightStone}
+            metalness={0.06}
+            roughness={0.78}
           />
         </mesh>
       ))}
-      <mesh position={[0.92, 0, -halfD - 0.01]}>
-        <boxGeometry args={[0.14, height - 0.45, 0.04]} />
-        <meshStandardMaterial
-          color={RACK_PALETTE.aluminumDark}
-          metalness={0.75}
-          roughness={0.32}
-        />
-      </mesh>
-
-      {/* Top engraved nameplate bar */}
-      <mesh position={[0, halfH + 0.055, halfD + 0.032]}>
-        <boxGeometry args={[0.95, 0.055, 0.01]} />
-        <meshStandardMaterial
-          color={RACK_PALETTE.graphiteDeep}
-          metalness={0.6}
-          roughness={0.38}
-        />
-      </mesh>
-      <mesh position={[-0.38, halfH + 0.055, halfD + 0.038]}>
-        <boxGeometry args={[0.06, 0.018, 0.008]} />
-        <meshStandardMaterial
-          color={RACK_PALETTE.accentBlue}
-          emissive={RACK_PALETTE.accentBlue}
-          emissiveIntensity={0.85}
-        />
-      </mesh>
     </group>
   );
 }

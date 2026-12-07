@@ -156,9 +156,9 @@ export default function HeroRackSection({
               >
                 <span className="module-pill__num">
                   <Server size={11} />
-                  {mod.number}
+                  {mod.hardwareName}
                 </span>
-                <span className="module-pill__label">{mod.label}</span>
+                <span className="module-pill__label">· {mod.label}</span>
               </button>
             );
           })}

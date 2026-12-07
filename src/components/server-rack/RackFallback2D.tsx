@@ -48,7 +48,7 @@ export default function RackFallback2D({
                 >
                   <div className="rack-fallback__unit-meta">
                     <span className="rack-fallback__code">
-                      {mod.unitCode} · {mod.rackUnits}
+                      {mod.partNumber} · {mod.rackUnits}
                     </span>
                     <span className="rack-fallback__title">
                       {mod.hardwareName} — {mod.label}

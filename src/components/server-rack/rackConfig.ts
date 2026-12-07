@@ -30,24 +30,29 @@ export function isWebGLAvailable(): boolean {
   }
 }
 
+// Warm, matte tactile studio palette inspired by industrial lab gear & retro workstations
 export const RACK_PALETTE = {
-  aluminumLight: '#d8dadf',
-  aluminumMid: '#b9bec6',
-  aluminumDark: '#8c929c',
-  graphite: '#2c3036',
-  graphiteDeep: '#1d2024',
-  charcoal: '#202124',
+  shellWarmCream: '#e7e4dc',
+  shellPutty: '#d6d2c8',
+  shellLightStone: '#c6c2b8',
+  frameSlate: '#5c6168',
+  frameCharcoal: '#3c4046',
+  chassisMatteDark: '#2f3338',
+  chassisRecess: '#222529',
+  keycapLight: '#efece4',
+  keycapAccent: '#d97f54',
   accentBlue: '#527FA8',
   accentBlueBright: '#6b9bc7',
-  ledGreen: '#4f8f6e',
-  ledAmber: '#c28b42',
-  copperAccent: '#9b7152',
+  ledGreen: '#4e946f',
+  ledAmber: '#d29346',
+  copperMatte: '#b8845c',
+  goldPin: '#c7a455',
 };
 
 export const RACK_DIMENSIONS = {
-  width: 2.74,
-  depth: 1.86,
-  height: 5.05,
-  railWidth: 0.14,
-  innerWidth: 2.38,
+  width: 2.68,
+  depth: 1.78,
+  height: 4.78,
+  railWidth: 0.13,
+  innerWidth: 2.34,
 };

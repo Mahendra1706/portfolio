@@ -15,8 +15,7 @@ export type ProjectCategory =
 
 export interface RackModuleMeta {
   id: ModuleId;
-  number: string;
-  unitCode: string;
+  partNumber: string;
   hardwareName: string;
   label: string;
   rackUnits: string;

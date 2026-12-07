@@ -77,7 +77,7 @@ export default function ModuleDetailPanel({
         <div className="rack-panel__header">
           <div className="rack-panel__badge-row">
             <span className="rack-panel__code">
-              {activeModule.unitCode} · {activeModule.rackUnits}
+              {activeModule.partNumber} · {activeModule.rackUnits}
             </span>
             <span className="rack-panel__hw">{activeModule.hardwareName}</span>
           </div>
