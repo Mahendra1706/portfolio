@@ -1,59 +1,59 @@
-import { siteConfig } from './data/portfolio';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import About from './components/About';
-import Projects from './components/Projects';
-import Skills from './components/Skills';
-import Education from './components/Education';
-import Writing from './components/Writing';
-import OpenSource from './components/OpenSource';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
+import { useCallback, useState } from 'react';
+import { ModuleId } from './types/portfolio';
+import { projectsData } from './data/projects';
+import Navbar from './components/sections/Navbar';
+import HeroRackSection from './components/sections/HeroRackSection';
+import EngineeringPhilosophySection from './components/sections/EngineeringPhilosophySection';
+import SelectedProjectsSection from './components/sections/SelectedProjectsSection';
+import CurrentlyExploringSection from './components/sections/CurrentlyExploringSection';
+import EducationExperienceSection from './components/sections/EducationExperienceSection';
+import ContactSection from './components/sections/ContactSection';
+import Footer from './components/sections/Footer';
 
-function App() {
+export default function App() {
+  const [selectedModule, setSelectedModule] = useState<ModuleId | null>(null);
+  const [hoveredModule, setHoveredModule] = useState<ModuleId | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(
+    projectsData[0].id
+  );
+  const [resetSignal, setResetSignal] = useState(0);
+
+  const handleResetView = useCallback(() => {
+    setSelectedModule(null);
+    setHoveredModule(null);
+    setResetSignal((n) => n + 1);
+  }, []);
+
+  const handleInspectProjectInRack = useCallback((projectId: string) => {
+    setSelectedProjectId(projectId);
+    setSelectedModule('storage');
+    const el = document.getElementById('rack');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
   return (
-    <div className="site-wrapper">
-      <Navbar
-        name={siteConfig.name}
-        role={siteConfig.role}
-        resumeUrl={siteConfig.resumeUrl}
-      />
+    <div className="os-shell">
+      <Navbar />
       <main>
-        <Hero
-          name={siteConfig.name}
-          role={siteConfig.role}
-          location={siteConfig.location}
-          headline={siteConfig.headline}
-          subheadline={siteConfig.subheadline}
-          availabilityLabel={siteConfig.availabilityLabel}
-          resumeUrl={siteConfig.resumeUrl}
-          email={siteConfig.email}
-          quickStats={siteConfig.quickStats}
+        <HeroRackSection
+          selectedModule={selectedModule}
+          hoveredModule={hoveredModule}
+          selectedProjectId={selectedProjectId}
+          resetSignal={resetSignal}
+          onSelectModule={setSelectedModule}
+          onHoverModule={setHoveredModule}
+          onSelectProject={setSelectedProjectId}
+          onResetView={handleResetView}
         />
-        <div className="container">
-          <About paragraphs={siteConfig.aboutParagraphs} />
-          <Projects projects={siteConfig.projects} />
-          <Skills
-            skillGroups={siteConfig.skillGroups}
-            interests={siteConfig.interests}
-          />
-          <Education education={siteConfig.education} />
-          <Writing entries={siteConfig.writing} />
-          <OpenSource
-            githubUrl={
-              siteConfig.socialLinks.find((l) => l.label === 'GitHub')?.url || '#'
-            }
-          />
-          <Contact
-            socialLinks={siteConfig.socialLinks}
-            email={siteConfig.email}
-            resumeUrl={siteConfig.resumeUrl}
-          />
-        </div>
+        <EngineeringPhilosophySection />
+        <SelectedProjectsSection onInspectInRack={handleInspectProjectInRack} />
+        <CurrentlyExploringSection />
+        <EducationExperienceSection />
+        <ContactSection />
       </main>
-      <Footer name={siteConfig.name} tagline={siteConfig.footerTagline} />
+      <Footer />
     </div>
   );
 }
-
-export default App;
