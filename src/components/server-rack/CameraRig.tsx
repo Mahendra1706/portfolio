@@ -38,8 +38,8 @@ export default function CameraRig({
       desiredPos.current.set(...active.cameraPosition);
       desiredTarget.current.set(...active.cameraTarget);
     } else {
-      // Scale distance slightly on narrow viewports so the full rack always fits vertically
-      const distanceScale = aspect < 0.85 ? 1.24 : aspect < 1.1 ? 1.1 : 1.0;
+      // Scale distance cleanly on narrow screens so the entire rack fits on load
+      const distanceScale = aspect < 0.65 ? 1.25 : aspect < 0.9 ? 1.12 : 1.0;
       desiredPos.current.set(
         DEFAULT_CAMERA_POSITION[0] * distanceScale,
         DEFAULT_CAMERA_POSITION[1],

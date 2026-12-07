@@ -140,7 +140,7 @@ export default function RackCanvas({
             dpr={[1, 2]}
             camera={{
               position: DEFAULT_CAMERA_POSITION,
-              fov: 35,
+              fov: 34,
               near: 0.1,
               far: 50,
             }}

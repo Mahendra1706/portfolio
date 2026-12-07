@@ -1,59 +1,108 @@
-import { useEffect, useState } from 'react';
-import { Download, Menu, X } from 'lucide-react';
+import { useState } from 'react';
+import { Download, Menu, RotateCcw, X } from 'lucide-react';
+import { ModuleId } from '../../types/portfolio';
 import { profileData } from '../../data/profile';
+import { rackModules } from '../../data/rackModules';
 
-const navLinks = [
-  { label: 'Rack', href: '#rack' },
-  { label: 'Philosophy', href: '#philosophy' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Exploring', href: '#exploring' },
-  { label: 'Contact', href: '#contact' },
-];
+interface NavbarProps {
+  selectedModule: ModuleId | null;
+  onSelectModule: (id: ModuleId) => void;
+  onResetView: () => void;
+}
 
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+const menuLabels: Record<ModuleId, string> = {
+  console: 'About',
+  compute: 'Skills',
+  storage: 'Projects',
+  network: 'Connect',
+  cooling: 'Beyond',
+  power: 'Education',
+  kvm: 'Contact',
+};
+
+export default function Navbar({
+  selectedModule,
+  onSelectModule,
+  onResetView,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   return (
-    <header className={`top-nav ${scrolled ? 'top-nav--scrolled' : ''}`}>
+    <header className="top-nav">
       <div className="site-container top-nav__inner">
-        <a href="#rack" className="top-nav__brand">
+        <button
+          type="button"
+          onClick={() => {
+            onResetView();
+            setMobileOpen(false);
+          }}
+          className="top-nav__brand"
+          title="Reset to full rack view"
+        >
           <span className="top-nav__dot" aria-hidden="true" />
           <span className="top-nav__os">MAHENDRA.OS</span>
           <span className="top-nav__sep" aria-hidden="true">
             /
           </span>
           <span className="top-nav__name">{profileData.name}</span>
-        </a>
+        </button>
 
-        <nav className="top-nav__desktop" aria-label="Primary">
+        <nav className="top-nav__desktop" aria-label="Server rack navigation">
           <ul className="top-nav__links">
-            {navLinks.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} className="top-nav__link">
-                  {item.label}
-                </a>
-              </li>
-            ))}
+            {rackModules.map((mod) => {
+              const active = selectedModule === mod.id;
+              return (
+                <li key={mod.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectModule(mod.id)}
+                    className={`top-nav__link-btn ${
+                      active ? 'top-nav__link-btn--active' : ''
+                    }`}
+                    title={`${mod.hardwareName} — ${mod.label}`}
+                  >
+                    {menuLabels[mod.id]}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
 
-          <a
-            href={profileData.resumeUrl}
-            download={profileData.resumeFilename}
-            className="top-nav__resume-btn"
-          >
-            <Download size={14} />
-            <span>Resume</span>
-          </a>
+          <div className="top-nav__actions">
+            <button
+              type="button"
+              onClick={onResetView}
+              className="top-nav__reset-btn"
+              title="Reset 3D camera to full rack (Esc)"
+            >
+              <RotateCcw size={13} />
+              <span>Full Rack</span>
+            </button>
+
+            <a
+              href={profileData.resumeUrl}
+              download={profileData.resumeFilename}
+              className="top-nav__resume-btn"
+            >
+              <Download size={14} />
+              <span>Resume</span>
+            </a>
+          </div>
         </nav>
 
         <div className="top-nav__mobile-controls">
+          <button
+            type="button"
+            onClick={() => {
+              onResetView();
+              setMobileOpen(false);
+            }}
+            className="rack-icon-btn"
+            aria-label="Reset full rack view"
+            title="Full rack"
+          >
+            <RotateCcw size={15} />
+          </button>
           <a
             href={profileData.resumeUrl}
             download={profileData.resumeFilename}
@@ -66,7 +115,7 @@ export default function Navbar() {
             type="button"
             className="rack-icon-btn"
             onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle navigation menu"
+            aria-label="Toggle rack menu"
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
@@ -76,16 +125,25 @@ export default function Navbar() {
 
       {mobileOpen && (
         <div className="top-nav__mobile-drawer">
-          {navLinks.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="top-nav__mobile-link"
-              onClick={() => setMobileOpen(false)}
-            >
-              {item.label}
-            </a>
-          ))}
+          {rackModules.map((mod) => {
+            const active = selectedModule === mod.id;
+            return (
+              <button
+                key={mod.id}
+                type="button"
+                className={`top-nav__mobile-btn ${
+                  active ? 'top-nav__mobile-btn--active' : ''
+                }`}
+                onClick={() => {
+                  onSelectModule(mod.id);
+                  setMobileOpen(false);
+                }}
+              >
+                <span>{mod.hardwareName}</span>
+                <span className="top-nav__mobile-sub">{menuLabels[mod.id]}</span>
+              </button>
+            );
+          })}
         </div>
       )}
     </header>

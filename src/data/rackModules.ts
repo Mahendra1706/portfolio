@@ -87,5 +87,5 @@ export const rackModules: RackModuleMeta[] = [
   },
 ];
 
-export const DEFAULT_CAMERA_POSITION: [number, number, number] = [3.6, 0.85, 7.35];
-export const DEFAULT_CAMERA_TARGET: [number, number, number] = [0, 0.02, 0];
+export const DEFAULT_CAMERA_POSITION: [number, number, number] = [3.6, 0.48, 9.45];
+export const DEFAULT_CAMERA_TARGET: [number, number, number] = [0, -0.04, 0];
